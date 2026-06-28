@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Comercial</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #657089;
+      --line: #dfe5ef;
+      --blue: #2563eb;
+      --green: #0f9f6e;
+      --amber: #d97706;
+      --red: #dc2626;
+      --violet: #7c3aed;
+      --cyan: #0891b2;
+      --shadow: 0 12px 30px rgba(23, 32, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 40px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.8rem, 2.8vw, 2.7rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .date-chip {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-bottom: 10px;
+    }
+
+    .kpi strong {
+      display: block;
+      font-size: clamp(1.35rem, 2.2vw, 2rem);
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .chart-panel {
+      min-height: 360px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .chart-panel.wide {
+      grid-column: 1 / -1;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .panel-note {
+      color: var(--muted);
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 290px;
+    }
+
+    .chart-panel.wide .chart-box {
+      height: 340px;
+    }
+
+    @media (max-width: 860px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .date-chip {
+        white-space: normal;
+      }
+
+      .kpi-grid,
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-panel,
+      .chart-panel.wide {
+        min-height: 320px;
+      }
+
+      .panel-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .panel-note {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div>
+        <h1>Dashboard Comercial</h1>
+        <p class="subtitle">Resumen de ventas generado desde el dataset comercial procesado.</p>
+      </div>
+      <div class="date-chip" id="dateRange"></div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Indicadores principales">
+      <article class="kpi">
+        <span>Total vendido</span>
+        <strong id="totalSales">$0.00</strong>
+      </article>
+      <article class="kpi">
+        <span>Tiendas</span>
+        <strong id="storeCount">0</strong>
+      </article>
+      <article class="kpi">
+        <span>Productos</span>
+        <strong id="productCount">0</strong>
+      </article>
+      <article class="kpi">
+        <span>Venta promedio diaria</span>
+        <strong id="dailyAverage">$0.00</strong>
+      </article>
+    </section>
+
+    <section class="charts-grid" aria-label="Graficos de ventas">
+      <article class="chart-panel wide">
+        <div class="panel-header">
+          <h2>Tendencia diaria de ventas</h2>
+          <span class="panel-note">Ultimos 30 dias del dataset</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="dailySalesChart"></canvas>
+        </div>
+      </article>
+
+      <article class="chart-panel">
+        <div class="panel-header">
+          <h2>Participacion por tienda</h2>
+          <span class="panel-note">Total vendido</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="storeShareChart"></canvas>
+        </div>
+      </article>
+
+      <article class="chart-panel">
+        <div class="panel-header">
+          <h2>Ventas por producto</h2>
+          <span class="panel-note">Total vendido</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="productSalesChart"></canvas>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const dashboardData = {
+  "totalVendido": 3028.54,
+  "fechaInicio": "2025-05-27",
+  "fechaFin": "2025-06-25",
+  "ventasDiarias30Dias": [
+    {
+      "fecha": "2025-05-27",
+      "total": 76.78
+    },
+    {
+      "fecha": "2025-05-28",
+      "total": 101.03
+    },
+    {
+      "fecha": "2025-05-29",
+      "total": 57.6
+    },
+    {
+      "fecha": "2025-05-30",
+      "total": 102.9
+    },
+    {
+      "fecha": "2025-05-31",
+      "total": 91.11
+    },
+    {
+      "fecha": "2025-06-01",
+      "total": 16.21
+    },
+    {
+      "fecha": "2025-06-02",
+      "total": 75.24
+    },
+    {
+      "fecha": "2025-06-03",
+      "total": 39.46
+    },
+    {
+      "fecha": "2025-06-04",
+      "total": 92.74
+    },
+    {
+      "fecha": "2025-06-05",
+      "total": 0.0
+    },
+    {
+      "fecha": "2025-06-06",
+      "total": 189.33
+    },
+    {
+      "fecha": "2025-06-07",
+      "total": 126.96
+    },
+    {
+      "fecha": "2025-06-08",
+      "total": 51.21
+    },
+    {
+      "fecha": "2025-06-09",
+      "total": 97.11
+    },
+    {
+      "fecha": "2025-06-10",
+      "total": 7.68
+    },
+    {
+      "fecha": "2025-06-11",
+      "total": 186.07
+    },
+    {
+      "fecha": "2025-06-12",
+      "total": 94.17
+    },
+    {
+      "fecha": "2025-06-13",
+      "total": 87.97
+    },
+    {
+      "fecha": "2025-06-14",
+      "total": 47.06
+    },
+    {
+      "fecha": "2025-06-15",
+      "total": 36.84
+    },
+    {
+      "fecha": "2025-06-16",
+      "total": 168.99
+    },
+    {
+      "fecha": "2025-06-17",
+      "total": 118.31
+    },
+    {
+      "fecha": "2025-06-18",
+      "total": 267.61
+    },
+    {
+      "fecha": "2025-06-19",
+      "total": 316.59
+    },
+    {
+      "fecha": "2025-06-20",
+      "total": 48.66
+    },
+    {
+      "fecha": "2025-06-21",
+      "total": 41.42
+    },
+    {
+      "fecha": "2025-06-22",
+      "total": 141.8
+    },
+    {
+      "fecha": "2025-06-23",
+      "total": 202.22
+    },
+    {
+      "fecha": "2025-06-24",
+      "total": 118.77
+    },
+    {
+      "fecha": "2025-06-25",
+      "total": 26.7
+    }
+  ],
+  "ventasPorTienda": [
+    {
+      "tienda": "Sucursal Guayaquil Norte",
+      "total": 844.81
+    },
+    {
+      "tienda": "Sucursal Quito Sur",
+      "total": 824.64
+    },
+    {
+      "tienda": "Sucursal Cuenca Centro",
+      "total": 780.7
+    },
+    {
+      "tienda": "Sin tienda asociada",
+      "total": 578.39
+    }
+  ],
+  "ventasPorProducto": [
+    {
+      "producto": "Limpiador Desinfectante",
+      "total": 750.07
+    },
+    {
+      "producto": "Cloro Concentrado",
+      "total": 724.89
+    },
+    {
+      "producto": "Limpiavidrios",
+      "total": 614.68
+    },
+    {
+      "producto": "Limpiador de Pisos",
+      "total": 472.94
+    },
+    {
+      "producto": "Detergente Multiusos",
+      "total": 465.96
+    }
+  ]
+};
+
+    const currency = new Intl.NumberFormat('es-EC', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 2
+    });
+
+    const palette = ['#2563eb', '#0f9f6e', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#334155'];
+
+    document.getElementById('totalSales').textContent = currency.format(dashboardData.totalVendido);
+    document.getElementById('storeCount').textContent = dashboardData.ventasPorTienda.length;
+    document.getElementById('productCount').textContent = dashboardData.ventasPorProducto.length;
+
+    const dailyAverage = dashboardData.ventasDiarias30Dias.reduce((sum, item) => sum + item.total, 0) / dashboardData.ventasDiarias30Dias.length;
+    document.getElementById('dailyAverage').textContent = currency.format(dailyAverage);
+    document.getElementById('dateRange').textContent = `${dashboardData.fechaInicio} a ${dashboardData.fechaFin}`;
+
+    Chart.defaults.font.family = 'Arial, Helvetica, sans-serif';
+    Chart.defaults.color = '#657089';
+
+    new Chart(document.getElementById('dailySalesChart'), {
+      type: 'line',
+      data: {
+        labels: dashboardData.ventasDiarias30Dias.map(item => item.fecha),
+        datasets: [{
+          label: 'Ventas',
+          data: dashboardData.ventasDiarias30Dias.map(item => item.total),
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.12)',
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          borderWidth: 3,
+          tension: 0.32,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: context => currency.format(context.parsed.y) } }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 10 } },
+          y: { beginAtZero: true, ticks: { callback: value => currency.format(value) } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('storeShareChart'), {
+      type: 'pie',
+      data: {
+        labels: dashboardData.ventasPorTienda.map(item => item.tienda),
+        datasets: [{
+          data: dashboardData.ventasPorTienda.map(item => item.total),
+          backgroundColor: palette,
+          borderColor: '#ffffff',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14 } },
+          tooltip: { callbacks: { label: context => `${context.label}: ${currency.format(context.parsed)}` } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('productSalesChart'), {
+      type: 'bar',
+      data: {
+        labels: dashboardData.ventasPorProducto.map(item => item.producto),
+        datasets: [{
+          label: 'Ventas',
+          data: dashboardData.ventasPorProducto.map(item => item.total),
+          backgroundColor: '#0f9f6e',
+          borderRadius: 6,
+          maxBarThickness: 42
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: context => currency.format(context.parsed.x) } }
+        },
+        scales: {
+          x: { beginAtZero: true, ticks: { callback: value => currency.format(value) } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

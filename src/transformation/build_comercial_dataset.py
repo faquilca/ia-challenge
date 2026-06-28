@@ -14,21 +14,21 @@ TRACE_COLUMNS = {
 }
 
 SALES_COLUMNS = {
-    "sale_id": ["sale_id", "sales_id", "id_sale", "id_sales", "order_id", "transaction_id", "id"],
-    "sale_date": ["sale_date", "sales_date", "date", "order_date", "transaction_date", "created_at"],
-    "customer_id": ["customer_id", "id_customer", "client_id", "id_client", "customer"],
-    "product_id": ["product_id", "id_product", "item_id", "id_item", "product"],
-    "shop_id": ["shop_id", "id_shop", "store_id", "id_store", "shop"],
-    "sale_quantity": ["quantity", "qty", "units", "items", "sale_quantity"],
-    "sale_unit_price": ["unit_price", "price", "sale_price", "gross_price"],
+    "sale_id": ["sale_id", "sales_id", "id_sale", "id_sales", "order_id", "transaction_id", "cod_factura", "id"],
+    "sale_date": ["sale_date", "sales_date", "date", "order_date", "transaction_date", "fecha_venta", "created_at"],
+    "customer_id": ["customer_id", "id_customer", "id_cliente", "client_id", "id_client", "cod_cliente", "customer"],
+    "product_id": ["product_id", "id_product", "id_producto", "item_id", "id_item", "cod_producto", "product"],
+    "shop_id": ["shop_id", "id_shop", "id_sucursal", "store_id", "id_store", "cod_sucursal", "shop"],
+    "sale_quantity": ["quantity", "qty", "units", "items", "cantidad", "sale_quantity"],
+    "sale_unit_price": ["unit_price", "price", "precio_unitario", "sale_price", "gross_price"],
     "sale_discount_amount": ["discount_amount", "discount", "sale_discount"],
     "sale_total_amount": ["total_amount", "amount", "total", "sales_amount", "revenue"],
     "sale_status": ["status", "sale_status", "order_status"],
 }
 
 CUSTOMER_COLUMNS = {
-    "customer_id": ["customer_id", "id_customer", "client_id", "id_client", "id"],
-    "customer_name": ["customer_name", "name", "full_name", "client_name"],
+    "customer_id": ["customer_id", "id_customer", "id_cliente", "client_id", "id_client", "id"],
+    "customer_name": ["customer_name", "name", "nombre", "full_name", "client_name"],
     "customer_segment": ["segment", "customer_segment", "type", "customer_type"],
     "customer_city": ["city", "customer_city"],
     "customer_region": ["region", "state", "customer_region"],
@@ -36,18 +36,18 @@ CUSTOMER_COLUMNS = {
 }
 
 PRODUCT_COLUMNS = {
-    "product_id": ["product_id", "id_product", "item_id", "id_item", "id"],
-    "product_name": ["product_name", "name", "item_name"],
+    "product_id": ["product_id", "id_product", "id_producto", "item_id", "id_item", "id"],
+    "product_name": ["product_name", "name", "nombre_producto", "item_name"],
     "product_category": ["category", "product_category"],
     "product_subcategory": ["subcategory", "sub_category", "product_subcategory"],
-    "product_brand": ["brand", "product_brand"],
+    "product_brand": ["brand", "marca", "product_brand"],
     "product_unit_cost": ["unit_cost", "cost", "product_cost"],
-    "product_list_price": ["list_price", "price", "product_price"],
+    "product_list_price": ["list_price", "price", "precio_unitario", "product_price"],
 }
 
 SHOP_COLUMNS = {
-    "shop_id": ["shop_id", "id_shop", "store_id", "id_store", "id"],
-    "shop_name": ["shop_name", "store_name", "name"],
+    "shop_id": ["shop_id", "id_shop", "id_sucursal", "store_id", "id_store", "id"],
+    "shop_name": ["shop_name", "store_name", "nombre_sucursal", "name"],
     "shop_city": ["city", "shop_city", "store_city"],
     "shop_region": ["region", "state", "shop_region", "store_region"],
     "shop_country": ["country", "shop_country", "store_country"],
