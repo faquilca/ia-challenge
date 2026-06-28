@@ -1,0 +1,35 @@
+project:
+  name: ia-challenge
+
+database:
+  dialect: mysql+pymysql
+  env:
+    host: MYSQL_HOST
+    port: MYSQL_PORT
+    user: MYSQL_USER
+    password: MYSQL_PASSWORD
+    database: MYSQL_DATABASE
+
+paths:
+  sql_dir: sql
+  raw_dir: data/raw
+  processed_dir: data/processed
+
+outputs:
+  comercial_dataset: comercial.parquet
+
+ingestion:
+  save_raw_parquet: true
+  tables:
+    customers:
+      query_file: extract_customers.sql
+      source_table: customers
+    products:
+      query_file: extract_products.sql
+      source_table: products
+    sales:
+      query_file: extract_sales.sql
+      source_table: sales
+    shops:
+      query_file: extract_shops.sql
+      source_table: shops
